@@ -2,9 +2,10 @@
 
 # from et.customizations import _
 from Products.Five.browser import BrowserView
+from plone import api
 from zope.interface import implementer
 from zope.interface import Interface
-
+from datetime import datetime
 
 # from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
 
@@ -22,3 +23,37 @@ class FrontPage(BrowserView):
     def __call__(self):
         # Implement your own actions:
         return self.index()
+
+    update_types = ["pressstatement", "newsmedia", "updates"]
+
+    def updates(self):
+
+        items = api.content.find(portal_type='Resource',
+                                 sort_on='effective',
+                                 sort_order='descending',
+                                 )
+
+        updates = [item for item in items if item.resource_type in
+                   self.update_types]
+
+        return updates[:3]
+
+    def events(self):
+
+        items = api.content.find(portal_type='Activity',
+                                 start={'query': datetime.now(), 'range': 'min'},
+                                 sort_on='start',
+                                 sort_order='ascending',
+                                 sort_limit=3,
+                                 )[:3]
+        return items
+
+    def opportunities(self):
+
+        items = api.content.find(portal_type='Opportunity',
+                                 opportunity_close={'query': datetime.now(), 'range': 'min'},
+                                 sort_on='opportunity_close',
+                                 sort_order='ascending',
+                                 sort_limit=3,
+                                 )[:3]
+        return items
